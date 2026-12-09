@@ -1,0 +1,15 @@
+# Raw survey data is not redistributed (see README > Datasets)
+data/
+*.csv
+*.sav
+*.xlsx
+!results/*.csv
+.ipynb_checkpoints/
+__pycache__/
+.DS_Store
+# LaTeX build files
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
