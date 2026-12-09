@@ -1,0 +1,364 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{courier}
+\usepackage{microtype}
+\usepackage[top=1in,bottom=1in,left=1.1in,right=1.1in,headheight=15pt]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{float}
+\usepackage[font=small,labelfont=bf,labelsep=period,skip=6pt]{caption}
+\usepackage{enumitem}
+\usepackage{setspace}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+
+% ---------- Line and paragraph spacing ----------
+\setstretch{1.25}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{8pt}
+\setlist{itemsep=3pt,topsep=4pt,parsep=0pt,leftmargin=1.6em}
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{7pt}
+
+% ---------- Headings ----------
+\definecolor{headblue}{RGB}{31,56,100}
+\titleformat{\section}{\Large\bfseries\color{headblue}}{\thesection.}{0.6em}{}
+\titleformat{\subsection}{\large\bfseries\color{headblue}}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{0pt}{14pt}
+\titlespacing*{\subsection}{0pt}{16pt}{6pt}
+
+% ---------- Header and footer ----------
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+
+% ---------- Figures ----------
+\setlength{\textfloatsep}{14pt}
+\setlength{\intextsep}{12pt}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\graphicspath{{figures/}}
+
+\begin{document}
+
+%================ TITLE PAGE ================
+\begin{titlepage}
+\thispagestyle{empty}
+\setlength{\parskip}{0pt}
+\setstretch{1.1}
+\centering
+\vspace*{0.2cm}
+\includegraphics[width=\linewidth]{bubt_logo.png}\par
+\vspace{1.2cm}
+{\large\scshape Project Report\par}
+\vspace{0.8cm}
+\rule{\linewidth}{1.2pt}\par
+\vspace{0.5cm}
+{\huge\bfseries Predicting Willingness to Use\\[4pt] AI Mental-Health Chatbots\par}
+\vspace{0.4cm}
+\rule{\linewidth}{0.4pt}\par
+\vspace{0.5cm}
+{\large\itshape An Explainable, Fair and Uncertainty-Aware Machine Learning Study\\ of Trust, Security and Responsible AI\par}
+\vspace{1.6cm}
+{\normalsize\scshape Submitted by\par}
+\vspace{0.3cm}
+\begin{tabular}{l@{\hspace{1.5cm}}l}
+Kaniz Fatema & ID: 20245103154\\[2pt]
+Md Sajidul Islam & ID: 20245103199
+\end{tabular}\par
+\vspace{1.4cm}
+{\normalsize\scshape Supervised by\par}
+\vspace{0.3cm}
+{\large Nasirul Mumenin\par}
+Assistant Professor\par
+\vfill
+{\small Datasets: Pew American Trends Panel Wave 119 (USA) and AIMHS Survey (Greece)\par}
+\vspace{0.6cm}
+{\large 10-12-2025\par}
+\vspace{0.5cm}
+\end{titlepage}
+
+%================ 1. INTRODUCTION ================
+\setcounter{page}{1}
+\section{Introduction}
+Mental-health problems are common, but access to professional care is limited by cost, waiting lists and stigma. Conversational agents (chatbots) powered by artificial intelligence (AI) are increasingly promoted as a low-cost, always-available source of mental-health support. Whether such tools actually help depends first on whether people are willing to use them. Willingness, in turn, is closely linked to trust: people must believe that the chatbot gives good advice, keeps their sensitive data secure and treats all groups fairly.
+
+Previous studies of this question have mostly used classical statistics (for example, logistic regression and structural equation modelling) to describe which factors are associated with acceptance. These studies explain associations, but they rarely test how well the factors predict the behaviour of new, unseen people. They also rarely check whether a predictive model is equally accurate for different demographic groups, or how confident the model is in each prediction.
+
+This project addresses these gaps with machine learning (ML). Using a large, real, nationally representative US survey (Pew Research Center American Trends Panel, Wave 119) \cite{pew}, we predict whether a person would want to use an AI chatbot for mental-health support. The project combines four themes of responsible computing:
+\begin{itemize}
+  \item \textbf{Trust:} which beliefs about AI in health care drive willingness.
+  \item \textbf{Security:} the role of concerns about the security of health records.
+  \item \textbf{Explainability:} SHAP values to explain the model's decisions.
+  \item \textbf{Fairness and uncertainty:} error rates by gender, race and age, and flagging of uncertain predictions for human review.
+\end{itemize}
+The research questions are:
+\begin{enumerate}
+  \item How accurately can ML models predict willingness to use an AI mental-health chatbot, and how do they compare with the logistic regression model of Yoo and Jang \cite{yoo2026}?
+  \item Which factors related to trust, security and fairness are the most important predictors?
+  \item Is the model equally reliable across demographic groups, and can it identify the cases where it is uncertain?
+  \item Do similar patterns appear in a second country (Greece)?
+\end{enumerate}
+
+%================ 2. LITERATURE REVIEW ================
+\clearpage
+\section{Literature Review}
+This section reviews six recent studies on public acceptance of AI in health care and mental health. Table~\ref{tab:lit} summarises them, and the gaps they leave are discussed at the end of the section.
+
+\subsection{Yoo and Jang (2026): willingness to use AI mental-health chatbots}
+Yoo and Jang \cite{yoo2026} used the same Pew Wave 119 data as this project ($N = 4{,}874$) to study who is willing to use AI mental-health chatbots. With hierarchical logistic regression and KHB decomposition, they found that foreign-born adults were more willing than US-born adults (30.6\% vs 17.2\%; OR $= 1.37$). The strongest predictor was the belief that AI would improve the quality of care (OR $= 1.75$), followed by beliefs about the patient--provider relationship, data security and racial equity. Higher AI knowledge was linked to slightly lower willingness (OR $= 0.88$). The final model explained only a small part of the variation (pseudo $R^2 = 0.144$), and the authors did not report predictive performance such as accuracy, recall or AUC. This study is the main baseline for our work.
+
+\subsection{Katsiroumpa et al. (2025): the AI in Mental Health Scale}
+Katsiroumpa et al.\ \cite{katsiroumpa2025} developed and validated the Artificial Intelligence in Mental Health Scale (AIMHS) to measure attitudes towards AI chatbots for mental-health support. They surveyed 428 adults in Greece and used exploratory and confirmatory factor analysis. The final scale has five items in two factors (technical advantages and personal advantages), with good model fit (CFI $= 0.996$, RMSEA $= 0.048$) and acceptable reliability (Cronbach's $\alpha = 0.798$). AIMHS scores correlated with trust in AI ($r = 0.450$) and with general attitudes to AI ($r = 0.405$), and weakly and negatively with fear of AI ($r = -0.151$). The authors noted that predictive validity was not tested. We use their open dataset as our second (Greek) dataset.
+
+\subsection{Wang, Zhou and Liu (2026): socioeconomic disparities in AI awareness}
+Wang, Zhou and Liu \cite{wang2026} analysed Pew Wave 119 ($N = 10{,}087$) with mediation analysis. They found that people with higher education and income have greater AI awareness, familiarity and use, and that education matters more than income. Their work shows that knowledge about AI is unequally distributed, which is relevant to our finding that AI knowledge is a strong predictor of willingness. The study does not focus on mental health and does not use predictive modelling.
+
+\subsection{Ning and Essien (2026): acceptance of healthcare AI across demographic groups}
+Ning and Essien \cite{ning2026} applied Diffusion of Innovation theory to Pew Wave 119 data to compare acceptance of healthcare AI among White, Black, Hispanic and Asian Americans, using chi-square tests, ANOVA and regression. Their results show that acceptance differs across racial and ethnic groups. This motivates our fairness analysis: if acceptance differs by group, a predictive model may also make different kinds of errors for different groups. Their study did not build or audit a predictive model.
+
+\subsection{Liu and Yip (2026): college students' trust in generative AI for mental health}
+Liu and Yip \cite{liu2026} studied trust in generative AI for mental health among US college students ($n = 926$), using survey data from the Healthy Minds Study 2024--2025. Their work shows that trust is a central factor in whether young people turn to generative AI for mental-health support. The study focuses on a student population and uses survey statistics rather than ML prediction.
+
+\subsection{Lan et al. (2026): trust-driven engagement with conversational AI}
+Lan et al.\ \cite{lan2026} examined how trust drives healthy engagement with conversational AI, using a survey of 1,006 adults in China together with 50 follow-up interviews. They analysed the survey with partial least squares structural equation modelling (PLS-SEM). Their mixed-methods design supports the view that trust is a key mechanism linking perceptions of AI to engagement. Like the other studies, it explains associations but does not test prediction on new data.
+
+\begin{table}[H]
+\centering
+\caption{Summary of the reviewed studies}
+\label{tab:lit}
+\small
+\begin{tabularx}{\textwidth}{@{}p{2.3cm}YYYY@{}}
+\toprule
+\textbf{Study} & \textbf{Data} & \textbf{Method} & \textbf{Main finding} & \textbf{Gap}\\
+\midrule
+Yoo \& Jang (2026) & Pew W119, USA, $N=4{,}874$ & Logistic regression, KHB & Belief in better quality of care is the strongest driver; pseudo $R^2$ 0.144 & No predictive metrics, no fairness check\\
+Katsiroumpa et al.\ (2025) & Greece, $N=428$ & EFA, CFA & Valid 5-item AIMHS scale; linked to trust in AI & Predictive validity not tested\\
+Wang, Zhou \& Liu (2026) & Pew W119, USA, $N=10{,}087$ & Mediation analysis & Education and income raise AI awareness & Not mental-health specific; no ML\\
+Ning \& Essien (2026) & Pew W119, USA & Chi-square, ANOVA, regression & Acceptance differs by race/ethnicity & No predictive model or fairness audit\\
+Liu \& Yip (2026) & US college students, $n=926$ & Survey statistics & Trust shapes use of generative AI for mental health & Students only; no ML\\
+Lan et al.\ (2026) & China, $n=1{,}006$ + 50 interviews & PLS-SEM, interviews & Trust drives engagement with conversational AI & No out-of-sample prediction\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Research gaps}
+The reviewed studies share five gaps that this project addresses:
+\begin{enumerate}
+  \item \textbf{No prediction:} none of the studies evaluates how well the factors predict willingness for new people (accuracy, recall, F1, AUC).
+  \item \textbf{Limited explainability:} regression coefficients describe average effects, but no study explains individual predictions.
+  \item \textbf{No fairness audit:} no study checks whether a model is equally accurate across gender, race and age groups.
+  \item \textbf{No uncertainty:} no study reports how confident a prediction is.
+  \item \textbf{Single country:} each study uses one country; none compares the USA with another country.
+\end{enumerate}
+
+%================ 3. METHODOLOGY ================
+\clearpage
+\section{Methodology}
+\subsection{Datasets}
+\textbf{Main dataset (USA).} The Pew Research Center American Trends Panel Wave 119 (December 2022) \cite{pew} contains 11,004 respondents and 156 variables. The chatbot question (\texttt{AIMH3\_W119}) was asked only to respondents who received Form~1. After removing respondents who refused to answer, 5,434 respondents remained. The target variable was coded as 1 (Want) for ``Definitely want'' or ``Probably want'' and 0 (Not want) for ``Probably not'' or ``Definitely not''. Only 18.7\% of respondents wanted to use a chatbot, so the classes are imbalanced.
+
+\textbf{Second dataset (Greece).} The open AIMHS dataset of Katsiroumpa et al.\ \cite{katsiroumpa2025} contains 428 Greek adults. The target was defined as acceptance (mean AIMHS score above the neutral point of 3), which applied to 33\% of respondents.
+
+\subsection{Pipeline}
+The analysis followed the steps below. All work was done in Python (pandas, scikit-learn, XGBoost \cite{chen2016} and SHAP \cite{lundberg2017}) in a Kaggle notebook.
+\begin{enumerate}
+  \item \textbf{Feature selection and leakage control.} Sixteen features were kept: awareness of mental-health chatbots and of AI, concern vs excitement about AI, AI use frequency, an AI knowledge score (0--6), comfort with a doctor using AI, expected health outcomes, the expected effect of AI on quality of care, health-record security and fair treatment of races, perceived racial bias in medicine, and demographics (age, gender, race/ethnicity, education, income). Two follow-up chatbot questions (\texttt{AIMH2\_W119} and \texttt{AIMH5\_W119}) were removed because they are almost the same as the target and would leak the answer.
+  \item \textbf{Missing values (20\% rule).} Columns with more than 20\% missing values would be deleted, and columns with 20\% or less would be imputed. No column exceeded 20\% (the highest was income, at 7.3\%), so all were kept.
+  \item \textbf{Train--test split.} The data were split into 75\% training (4,075 people) and 25\% test (1,359 people), stratified by the target.
+  \item \textbf{Imputation.} Missing values were filled using the training set only (median for numbers, mode for categories), to avoid information leaking from the test set.
+  \item \textbf{Encoding.} Categorical answers were converted to 0/1 columns with one-hot encoding (52 columns in total).
+  \item \textbf{Models.} Four classifiers were trained: Logistic Regression (LR), Gaussian Naive Bayes (NB), Random Forest (RF, 300 trees) and XGBoost (300 trees, depth 3). Class imbalance was handled with \texttt{class\_weight="balanced"} for LR and RF and \texttt{scale\_pos\_weight} for XGBoost.
+  \item \textbf{Evaluation.} Models were compared with accuracy, precision, recall, F1-score and the area under the ROC curve (AUC). Because the classes are imbalanced, AUC, recall and F1 are more informative than accuracy.
+  \item \textbf{Overfitting check.} Training AUC was compared with test AUC, and 5-fold cross-validation was run on the training set.
+  \item \textbf{Replication of Yoo and Jang (2026).} Their logistic regression model was rebuilt with the same variables (nativity, the five perceived impacts of AI in health care coded 1--3, demographics, party, survey language, internet use, AI use and AI knowledge) and listwise deletion. Their model was then compared with ML models on the same people and the same 75/25 split.
+  \item \textbf{Explainability.} SHAP (SHapley Additive exPlanations) values \cite{lundberg2017} were computed for the XGBoost model to show how each feature pushes a prediction towards ``Want'' or ``Not want''.
+  \item \textbf{Uncertainty.} A prediction was labelled uncertain if the predicted probability was between 0.35 and 0.65. Accuracy was compared between confident and uncertain cases.
+  \item \textbf{Fairness.} For each gender, race/ethnicity and age group (with at least 30 people in the test set), we computed accuracy, true positive rate (TPR) and false positive rate (FPR).
+  \item \textbf{Second country.} LR and RF were evaluated on the Greek data with 5-fold cross-validated AUC, and SHAP was applied to the RF model. Finally, the same five features available in both surveys (age, gender, university degree, AI familiarity and AI use) were standardised and used in a logistic regression in each country, so that their effects could be compared directly.
+\end{enumerate}
+
+%================ 4. RESULTS ================
+\clearpage
+\section{Results}
+\subsection{Model performance}
+Table~\ref{tab:main} shows the test-set results. Logistic Regression achieved the highest AUC (0.799), closely followed by Random Forest (0.794) and XGBoost (0.787). All four models had similar F1-scores (about 0.49--0.50). Accuracy was between 0.72 and 0.76, but this metric is less meaningful here because a model that always predicts ``Not want'' would already reach about 81\% accuracy while finding nobody who wants a chatbot. The balanced models instead found about 62--72\% of the people who want a chatbot (recall).
+
+\begin{table}[H]
+\centering
+\caption{Test-set performance ($n = 1{,}359$), sorted by AUC}
+\label{tab:main}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{Model} & \textbf{Accuracy} & \textbf{Precision} & \textbf{Recall} & \textbf{F1} & \textbf{AUC}\\
+\midrule
+Logistic Regression & 0.717 & 0.369 & 0.720 & 0.488 & \textbf{0.799}\\
+Random Forest & 0.748 & 0.398 & 0.677 & 0.501 & 0.794\\
+XGBoost & 0.725 & 0.374 & 0.705 & 0.489 & 0.787\\
+Naive Bayes & 0.757 & 0.403 & 0.622 & 0.489 & 0.770\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.55\textwidth]{roc_curves.png}
+\caption{ROC curves of the four models on the test set.}
+\label{fig:roc}
+\end{figure}
+
+\subsection{Overfitting check}
+Table~\ref{tab:overfit} compares training, test and cross-validated AUC. Logistic Regression, Naive Bayes and XGBoost show small gaps between training and test AUC. Random Forest shows a large gap (0.940 on training vs 0.794 on test), which means it partly memorises the training data. Its test performance is still good, but the simpler Logistic Regression generalises just as well.
+
+\begin{table}[H]
+\centering
+\caption{Overfitting check (AUC)}
+\label{tab:overfit}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Model} & \textbf{Train AUC} & \textbf{Test AUC} & \textbf{5-fold CV AUC (mean $\pm$ SD)}\\
+\midrule
+Logistic Regression & 0.791 & 0.799 & 0.777 $\pm$ 0.012\\
+Naive Bayes & 0.761 & 0.770 & 0.754 $\pm$ 0.017\\
+Random Forest & 0.940 & 0.794 & 0.767 $\pm$ 0.012\\
+XGBoost & 0.854 & 0.787 & 0.768 $\pm$ 0.014\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Comparison with Yoo and Jang (2026)}
+Our replication of the Yoo and Jang model gave a pseudo $R^2$ of 0.142 on 4,749 respondents, very close to the published value of 0.144 (the small difference in sample size is due to coding details). This confirms that the replication is correct.
+
+Table~\ref{tab:yj} evaluates their model as a predictor on a held-out 25\% test set. With the default threshold of 0.5, the original model reaches a high accuracy (0.816) but finds only 15.6\% of the people who want a chatbot (F1 $= 0.242$). Using the same features, a lower decision threshold (0.23, chosen by cross-validation on the training data), class balancing, Random Forest or tuned XGBoost all raise recall to about 60--71\% and F1 to about 0.44--0.46. However, AUC stays at about 0.75 for every method (5-fold CV AUC: LR 0.750, RF 0.757, XGBoost 0.754). This shows honestly that the improvement in F1 comes mainly from changing the decision threshold, not from a better ability to rank people. With our 16 features on the same people, AUC rose to 0.781 (LR), which indicates that the added features (for example, AI knowledge, comfort with AI and concern vs excitement) carry extra information.
+
+\begin{table}[H]
+\centering
+\caption{Yoo and Jang features on the same 75/25 test split}
+\label{tab:yj}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Model (Yoo \& Jang features)} & \textbf{Accuracy} & \textbf{Recall} & \textbf{F1} & \textbf{AUC}\\
+\midrule
+LR as in the paper (threshold 0.5) & 0.816 & 0.156 & 0.242 & 0.746\\
+LR + tuned threshold (0.23) & 0.724 & 0.596 & 0.450 & 0.746\\
+LR + class balance & 0.678 & 0.667 & 0.439 & 0.744\\
+Random Forest & 0.699 & 0.662 & 0.454 & 0.750\\
+XGBoost (tuned) & 0.687 & 0.707 & 0.461 & 0.747\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Explainability (SHAP)}
+Figure~\ref{fig:shap} shows the SHAP summary for the XGBoost model. Each dot is one person; red means a high value of the feature and blue a low value. The most important drivers were:
+\begin{itemize}
+  \item \textbf{AI knowledge:} people with higher AI knowledge were less willing to use a chatbot, which agrees with Yoo and Jang \cite{yoo2026}.
+  \item \textbf{AI improving quality of care:} believing AI will make care better strongly increased willingness, and believing it will make care worse decreased it.
+  \item \textbf{Race/ethnicity:} White non-Hispanic respondents were less willing than other groups.
+  \item \textbf{Excitement vs concern:} being more excited than concerned about AI increased willingness.
+  \item \textbf{Health-record security (security):} expecting AI to make record security worse decreased willingness.
+  \item \textbf{Fair treatment of races (fairness):} expecting AI to improve fair treatment increased willingness.
+\end{itemize}
+These results show that trust in the quality, security and fairness of AI are all part of the decision to use a mental-health chatbot.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{shap_xgboost.png}
+\caption{SHAP summary plot for the XGBoost model (top 11 features).}
+\label{fig:shap}
+\end{figure}
+
+\subsection{Uncertainty}
+Of the 1,359 test cases, 432 (32\%) had a predicted probability between 0.35 and 0.65 and were labelled uncertain. The model was much more accurate on confident cases than on uncertain ones (Table~\ref{tab:unc}). This means the probability can be used as a simple, useful signal: confident predictions can be trusted more, and uncertain cases can be passed to a human for review.
+
+\begin{table}[H]
+\centering
+\caption{Accuracy by confidence level (XGBoost)}
+\label{tab:unc}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Group} & \textbf{People} & \textbf{Share} & \textbf{Accuracy}\\
+\midrule
+Confident ($p \le 0.35$ or $p \ge 0.65$) & 927 & 68\% & 0.796\\
+Uncertain ($0.35 < p < 0.65$) & 432 & 32\% & 0.572\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Fairness}
+Table~\ref{tab:fair} shows the error rates of the XGBoost model by race/ethnicity and gender. The model was most accurate for White non-Hispanic respondents (0.776) and least accurate for Black non-Hispanic respondents (0.587). The largest problem is the false positive rate: among people who do not want a chatbot, the model wrongly predicted ``Want'' for 46.8\% of Black and 41.4\% of Hispanic respondents, but only 20.8\% of White respondents, a gap of about 26 percentage points. By gender, men had a higher FPR (0.347) than women (0.215). By age, the youngest group (18--29) had the lowest accuracy (0.621) and the highest FPR (0.386). These gaps mean that the model is not equally reliable for all groups, and that fairness must be checked before such a model is used in practice.
+
+\begin{table}[H]
+\centering
+\caption{Fairness by group (XGBoost, test set; groups with at least 30 people)}
+\label{tab:fair}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Group} & \textbf{People} & \textbf{Accuracy} & \textbf{TPR} & \textbf{FPR}\\
+\midrule
+White non-Hispanic & 905 & 0.776 & 0.680 & 0.208\\
+Black non-Hispanic & 167 & 0.587 & 0.756 & 0.468\\
+Hispanic & 196 & 0.628 & 0.714 & 0.414\\
+Asian non-Hispanic & 47 & 0.660 & 0.938 & 0.484\\
+Other & 44 & 0.705 & 0.167 & 0.211\\
+\midrule
+Man & 590 & 0.685 & 0.795 & 0.347\\
+Woman & 761 & 0.756 & 0.600 & 0.215\\
+\bottomrule
+\multicolumn{5}{@{}l}{\footnotesize\itshape Note: the Asian and Other groups are small, so their numbers are less stable.}
+\end{tabular}
+\end{table}
+
+\subsection{Second country: Greece}
+On the Greek dataset ($n = 428$), Logistic Regression achieved a 5-fold cross-validated AUC of $0.743 \pm 0.045$ and Random Forest $0.721 \pm 0.053$. SHAP (Figure~\ref{fig:greece}) shows that attitude to AI (AIAS) and trust in AI (TIAS) were by far the most important features, followed by age and fear of AI. This supports the main US finding that trust in AI is central to acceptance.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{shap_greece.png}
+\caption{SHAP feature importance for the Random Forest model on the Greek data.}
+\label{fig:greece}
+\end{figure}
+
+Figure~\ref{fig:usgr} compares the standardised logistic regression coefficients of five shared features. Women were less accepting in both countries ($-0.16$ in the USA and $-0.17$ in Greece), and more frequent AI use increased acceptance in both (0.13 and 0.34). Other effects differed: older age and a university degree reduced willingness in the USA but increased acceptance in Greece. Because the two surveys use different questions and targets, this comparison should be read as indicative only.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{usa_vs_greece.png}
+\caption{Standardised effects of five shared features in the USA and Greece.}
+\label{fig:usgr}
+\end{figure}
+
+%================ 5. CONCLUSION ================
+\clearpage
+\section{Conclusion}
+This project used machine learning to predict willingness to use AI chatbots for mental-health support, with a focus on trust, security and responsible AI. On 5,434 US adults, the best models reached a test AUC of about 0.80 (Logistic Regression 0.799, Random Forest 0.794, XGBoost 0.787), and the balanced models identified about 70\% of the people who want a chatbot. A simple Logistic Regression performed as well as the more complex models, and Random Forest showed signs of overfitting.
+
+Our replication of Yoo and Jang \cite{yoo2026} reproduced their pseudo $R^2$ (0.142 vs 0.144). With their features, F1 rose from 0.24 to about 0.46, but AUC stayed at about 0.75, so this gain comes mainly from threshold tuning and class balancing. Adding our trust-related features increased AUC to about 0.78 on the same people.
+
+SHAP showed that AI knowledge, belief that AI improves the quality of care, race, excitement vs concern about AI, health-record security and fair treatment of races are the main drivers. Thus, trust in quality, security and fairness all matter. The uncertainty analysis showed that the model is much more accurate when it is confident (0.80 vs 0.57), which supports a human-in-the-loop design. The fairness audit revealed a false positive rate gap of about 26 percentage points between Black and White respondents, showing that such models must be audited before use. In Greece, trust in AI and attitudes to AI were again the strongest predictors (AUC 0.74).
+
+\textbf{Limitations.} The data are cross-sectional surveys, so the results show associations, not causes. The target measures stated willingness, not actual chatbot use. Survey weights were not used in the ML models. The Pew questions are about AI in health care in general, and the US and Greek surveys measure different things, so the cross-country comparison is approximate.
+
+\textbf{Future work.} Future work could use survey weights, apply bias-mitigation methods to reduce the false positive rate gap, use calibrated conformal prediction for uncertainty, and collect a similar survey in other countries, such as Bangladesh, to test whether the findings generalise.
+
+%================ REFERENCES ================
+\clearpage
+\begin{thebibliography}{99}
+\bibitem{chen2016} T.~Chen and C.~Guestrin, ``XGBoost: A scalable tree boosting system,'' in \emph{Proc. 22nd ACM SIGKDD Int. Conf. Knowledge Discovery and Data Mining}, 2016, pp.~785--794. \url{https://doi.org/10.1145/2939672.2939785}
+\bibitem{katsiroumpa2025} A.~Katsiroumpa, O.~Konstantakopoulou, I.~Moisoglou, P.~Gallos, O.~Galani, P.~Lialiou, M.~Tsiachri, and P.~Galanis, ``Development and validation of the Artificial Intelligence in Mental Health Scale: Application for AI mental health chatbots,'' \emph{Healthcare}, vol.~13, no.~24, p.~3269, 2025. \url{https://doi.org/10.3390/healthcare13243269}
+\bibitem{lan2026} Lan et al., ``Trust-driven healthy engagement with conversational AI,'' \emph{Scientific Reports}, 2026. \url{https://doi.org/10.1038/s41598-026-57498-y}
+\bibitem{liu2026} C.~H.~Liu and T.~Yip, ``College students' trust in generative AI for mental health,'' \emph{Psychiatric Services}, 2026. \url{https://doi.org/10.1176/appi.ps.20260116}
+\bibitem{lundberg2017} S.~M.~Lundberg and S.-I.~Lee, ``A unified approach to interpreting model predictions,'' in \emph{Advances in Neural Information Processing Systems 30 (NeurIPS)}, 2017.
+\bibitem{ning2026} Ning and Essien, ``AI for all? Applying diffusion of innovation theory to healthcare AI acceptance across demographic groups,'' \emph{International Journal of Human--Computer Interaction}, 2026. \url{https://doi.org/10.1080/10447318.2026.2638542}
+\bibitem{pew} Pew Research Center, ``American Trends Panel Wave 119'' [Data set], survey conducted December 12--18, 2022. \url{https://www.pewresearch.org/}
+\bibitem{wang2026} Wang, Zhou, and Liu, ``Socioeconomic disparities in AI awareness,'' \emph{Information, Communication \& Society}, 2026. \url{https://doi.org/10.1080/1369118X.2026.2652505}
+\bibitem{yoo2026} Yoo and Jang, ``Who is willing to use AI mental health chatbots? Perceived impact of AI in healthcare predicts acceptance, with higher willingness among immigrants,'' \emph{Computers in Human Behavior Reports}, 2026. \url{https://doi.org/10.1016/j.chbr.2026.101111}
+\end{thebibliography}
+
+\end{document}
